@@ -86,9 +86,16 @@ def exercise(port, tmp):
         cpu.hook_del(hook)
         assert get(slot) == stock and get(nav) == CODE | 1
         put(nav, a["NAVIGATE_BACK"] | 1)
-    for bad in [0, COPY + 1, 0x201FFFFC, 0x2104FFFC, 0x30000000, COPY + 4096]:
+    for bad in [0, COPY + 1, 0x1FFFFFFC, 0x3FFFFFFC, 0x40000000, COPY + 4096]:
         put(slot, bad)
         assert call("start") == BUSY and get(slot) == bad
+    # The contributing fix permits dispatch tables in 0x2c... as well as
+    # the more common 0x20... RAM. Keep this regression explicit.
+    xip_copy = stock + 0x1000
+    cpu.mem_write(xip_copy, raw)
+    put(slot, xip_copy)
+    assert call("start") == 0 and get(slot) != xip_copy
+    assert call("stop") == 0 and get(slot) == xip_copy
     for base in [stock, COPY]:
         put(slot, base)
         assert call("start") == 0
@@ -99,7 +106,11 @@ def exercise(port, tmp):
         assert call("stop") == 0 and get(slot) == base
         if nav:
             assert get(nav) == a["NAVIGATE_BACK"] | 1
-    for bad in [0, CODE, 0x30000001, get(ours + 52)]:
+    # A callback in the target firmware text range is also callable.
+    put(COPY + 52, 0x0C010001)
+    assert call("start") == 0 and get(slot) != COPY
+    assert call("stop") == 0 and get(slot) == COPY
+    for bad in [0, CODE, 0x0BFFFFFF, 0x40000001, get(ours + 52)]:
         put(COPY + 52, bad)
         assert call("start") == BUSY and get(slot) == COPY
     cpu.mem_write(CODE, bytes.fromhex("4220704743207047"))

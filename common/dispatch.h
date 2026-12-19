@@ -3,12 +3,12 @@
  * a later owner may still be forwarding through it even after detach. */
 static uintptr_t previous_table;
 
-static int ram_span(uintptr_t p, unsigned bytes)
+static int table_span(uintptr_t address, unsigned bytes)
 {
-    /* Conservative windows used by the ARM fixtures. Bounds are a filter,
-     * not proof of mapping or of another module's lifetime. */
-    return (p >= 0x20000000u && p <= 0x20200000u - bytes) ||
-           (p >= 0x21000000u && p <= 0x21050000u - bytes);
+    /* Match the contributed fix's target address range. This range must be
+     * confirmed against the active table mapping on each real firmware. */
+    return address >= 0x20000000u && address < 0x40000000u &&
+           bytes <= 0x40000000u - address;
 }
 
 static int callable_entry(uintptr_t entry)
@@ -16,8 +16,7 @@ static int callable_entry(uintptr_t entry)
     if (!(entry & 1u)) return 0;
     uintptr_t address = entry - 1u;
     /* Firmware text addresses recorded by each target pack. */
-    return (address >= 0x0c000000u && address < 0x0d000000u) ||
-           ram_span(address, 2u);
+    return address >= 0x0c000000u && address < 0x40000000u;
 }
 
 static int install_dispatch(void)
@@ -49,7 +48,7 @@ static int install_dispatch(void)
         return CANOPUS_SVC_ERR_UNSUPPORTED;
 
     if (current != SG_SERVICES &&
-        ((current & 3u) || !ram_span(current, sizeof table) ||
+        ((current & 3u) || !table_span(current, sizeof table) ||
          (current < (uintptr_t)table + sizeof table &&
           current + sizeof table > (uintptr_t)table)))
         return CANOPUS_SVC_ERR_BUSY;
