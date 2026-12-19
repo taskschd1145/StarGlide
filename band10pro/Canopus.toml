@@ -2,12 +2,12 @@ schema = 1
 
 [module]
 id = "starglide"
-version = "0.1.0"
-version_code = 1
+version = "0.1.1"
+version_code = 2
 kind = "target"
 language = "c"
 lifecycle = "resident-after-activation"
-description = "星渡 StarGlide · 快应用原生打开与返回转场（实验版）"
+description = "快应用动画补全 · 小米手环 10 Pro 3.101.043"
 canopus_abi = "2"
 
 [build]

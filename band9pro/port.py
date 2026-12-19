@@ -169,7 +169,7 @@ def build():
         run("target", "generate", TARGET)
         run("target", "generate", TARGET, "--check")
         run("package", "--build")
-        run("package", "verify", "dist/starglide-0.1.0.canopus")
+        run("package", "verify", "dist/starglide-0.1.1.canopus")
 
 
 if __name__ == "__main__":

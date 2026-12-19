@@ -1,4 +1,4 @@
-/* 星渡 StarGlide, Xiaomi Band 10 / NFC / band10 / 3.1.33 only. */
+/* StarGlide, Xiaomi Band 10 / NFC / band10 / 3.1.33 only. */
 #include "canopus_module_entry.h"
 
 #ifndef CANOPUS_VENEER_XIAOMI_BAND_10_3_1_33_H
@@ -30,6 +30,8 @@ typedef uint32_t (*Mode)(void);
 enum { CLASSIFIER = 13, RESOLVE_PATH = 21, WORDS = 34, COMPLETE = 0x48 };
 static uintptr_t table[WORDS];
 static int enabled;
+static uintptr_t previous_classify = THUMB(SG_CLASSIFY);
+static uintptr_t previous_resolve = THUMB(SG_RESOLVE);
 
 _Static_assert(offsetof(Page, id) == 20 && offsetof(Page, root) == 48 && offsetof(Page, back) == 104, "page layout");
 _Static_assert(sizeof(uintptr_t) == 4, "ARM32 only");
@@ -64,7 +66,7 @@ __attribute__((noinline)) static int32_t classify(uint32_t id)
 {
     if (CALLER == THUMB(SG_OPEN_LR) && __atomic_load_n(&enabled, __ATOMIC_ACQUIRE))
         return 0;
-    return ((int32_t (*)(uint32_t))THUMB(SG_CLASSIFY))(id);
+    return ((int32_t (*)(uint32_t))previous_classify)(id);
 }
 
 struct gesture {
@@ -135,7 +137,7 @@ __attribute__((used,noinline))
 static const Page *resolve_event(const char *path, const volatile uintptr_t *frame,
                                  uintptr_t caller)
 {
-    Page *page = ((Resolve)THUMB(SG_RESOLVE))(path);
+    Page *page = ((Resolve)previous_resolve)(path);
     if (caller == THUMB(SG_QUERY_LR) && frame[3] == THUMB(SG_NAV_LR) &&
         frame[19] == THUMB(SG_EXIT_LR) && frame[17] == 4 &&
         __atomic_load_n(&enabled, __ATOMIC_ACQUIRE) && animate_exit(page))
@@ -154,40 +156,12 @@ static int32_t prepare(const struct canopus_context_v1 *ctx)
     return compatible() ? 0 : CANOPUS_SVC_ERR_UNSUPPORTED;
 }
 
-static int32_t activate(const struct canopus_context_v1 *ctx)
-{
-    (void)ctx;
-    if (!compatible()) return CANOPUS_SVC_ERR_UNSUPPORTED;
-    uintptr_t current = load(SG_TABLE_SLOT);
-    if (current == (uintptr_t)table) {
-        __atomic_store_n(&enabled, 1, __ATOMIC_RELEASE);
-        return 0;
-    }
-    if (current != SG_SERVICES)
-        return CANOPUS_SVC_ERR_BUSY;
-    for (unsigned i = 0; i < WORDS; ++i)
-        table[i] = ((volatile const uintptr_t *)SG_SERVICES)[i];
-    if (table[CLASSIFIER] != THUMB(SG_CLASSIFY) || table[RESOLVE_PATH] != THUMB(SG_RESOLVE))
-        return CANOPUS_SVC_ERR_UNSUPPORTED;
-    table[CLASSIFIER] = (uintptr_t)classify;
-    table[RESOLVE_PATH] = (uintptr_t)query_path;
-    if (!replace(SG_TABLE_SLOT, current, (uintptr_t)table)) return CANOPUS_SVC_ERR_BUSY;
-    __atomic_store_n(&enabled, 1, __ATOMIC_RELEASE);
-    return 0;
-}
-
-static int32_t detach(const struct canopus_context_v1 *ctx)
-{
-    (void)ctx;
-    __atomic_store_n(&enabled, 0, __ATOMIC_RELEASE);
-    replace(SG_TABLE_SLOT, (uintptr_t)table, SG_SERVICES);
-    return 0;
-}
+#include "../../common/dispatch.h"
 
 static int32_t query(struct canopus_status_writer_v1 *writer) { (void)writer; return 0; }
 static const struct canopus_module_descriptor_v1 descriptor = {
     sizeof(struct canopus_module_descriptor_v1), CANOPUS_ABI_MAJOR, CANOPUS_ABI_MINOR, 0u,
-    "starglide", "0.1.0", "band10-3.1.33", CANOPUS_TARGET_ID,
+    "starglide", "0.1.1", "band10-3.1.33", CANOPUS_TARGET_ID,
     prepare, activate, detach, detach, query, 0, 0,
 };
 CANOPUS_MODULE_ENTRY(descriptor)
