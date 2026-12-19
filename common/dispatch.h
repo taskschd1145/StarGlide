@@ -11,6 +11,15 @@ static int ram_span(uintptr_t p, unsigned bytes)
            (p >= 0x21000000u && p <= 0x21050000u - bytes);
 }
 
+static int callable_entry(uintptr_t entry)
+{
+    if (!(entry & 1u)) return 0;
+    uintptr_t address = entry - 1u;
+    /* Firmware text addresses recorded by each target pack. */
+    return (address >= 0x0c000000u && address < 0x0d000000u) ||
+           ram_span(address, 2u);
+}
+
 static int install_dispatch(void)
 {
     uintptr_t current = load(SG_TABLE_SLOT);
@@ -18,9 +27,13 @@ static int install_dispatch(void)
     uintptr_t nav = load(SG_NAV_SLOT);
 #endif
     if (current == (uintptr_t)table) {
-        if (!previous_table) return CANOPUS_SVC_ERR_BUSY;
+        if (!previous_table || table[CLASSIFIER] != (uintptr_t)classify)
+            return CANOPUS_SVC_ERR_BUSY;
 #ifdef SG_NAV_SLOT
         if (nav != (uintptr_t)navigate) return CANOPUS_SVC_ERR_BUSY;
+#else
+        if (table[RESOLVE_PATH] != (uintptr_t)query_path)
+            return CANOPUS_SVC_ERR_BUSY;
 #endif
         __atomic_store_n(&enabled, 1, __ATOMIC_RELEASE);
         return 0;
@@ -47,7 +60,7 @@ static int install_dispatch(void)
         /* Accept exact firmware entries (including reserved slots) or
          * Thumb callbacks in RAM. Reject copies of our own hooks. */
         if (entry != stock[i] &&
-            (!(entry & 1u) || !ram_span(entry - 1u, 2u) ||
+            (!callable_entry(entry) ||
              entry == (uintptr_t)classify ||
 #ifdef SG_NAV_SLOT
              entry == (uintptr_t)navigate
