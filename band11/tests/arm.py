@@ -3,6 +3,7 @@
 import hashlib
 import json
 import struct
+import shutil
 import subprocess
 import sys
 import tarfile
@@ -52,7 +53,7 @@ cpu.mem_map(0x21000000, 0x50000)
 with tempfile.TemporaryDirectory() as td:
     obj = Path(td) / "module.o"
     exe = Path(td) / "stage.elf"
-    with tarfile.open(ROOT / "dist/starglide-0.1.0.canopus") as tar:
+    with tarfile.open(ROOT / "dist/starglide-0.1.1.canopus") as tar:
         manifest = json.load(tar.extractfile("manifest.json"))
         (art,) = manifest["artifacts"]
         assert art["target_id"] == TARGET and art["firmware_sha256"] == SHA
@@ -60,7 +61,7 @@ with tempfile.TemporaryDirectory() as td:
         assert hashlib.sha256(data).hexdigest() == art["sha256"]
         obj.write_bytes(data)
     subprocess.run(
-        ["ld.lld", "-Ttext=0x21000000", "--entry=0", "-o", exe, obj], check=True
+        [shutil.which("ld.lld") or "ld.lld", "-Ttext=0x21000000", "--entry=0", "-o", exe, obj], check=True
     )
     with exe.open("rb") as f:
         elf = ELFFile(f)

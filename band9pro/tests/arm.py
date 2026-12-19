@@ -3,6 +3,7 @@
 import hashlib
 import json
 import struct
+import shutil
 import subprocess
 import sys
 import tarfile
@@ -52,7 +53,7 @@ cpu.mem_map(0x21000000, 0x50000)
 with tempfile.TemporaryDirectory() as td:
     obj = Path(td) / "module.o"
     exe = Path(td) / "stage.elf"
-    with tarfile.open(ROOT / "dist/starglide-0.1.0.canopus") as tar:
+    with tarfile.open(ROOT / "dist/starglide-0.1.1.canopus") as tar:
         manifest = json.load(tar.extractfile("manifest.json"))
         (art,) = manifest["artifacts"]
         assert art["target_id"] == TARGET and art["firmware_sha256"] == SHA
@@ -60,7 +61,7 @@ with tempfile.TemporaryDirectory() as td:
         assert hashlib.sha256(data).hexdigest() == art["sha256"]
         obj.write_bytes(data)
     subprocess.run(
-        ["ld.lld", "-Ttext=0x21000000", "--entry=0", "-o", exe, obj], check=True
+        [shutil.which("ld.lld") or "ld.lld", "-Ttext=0x21000000", "--entry=0", "-o", exe, obj], check=True
     )
     with exe.open("rb") as f:
         elf = ELFFile(f)
@@ -286,7 +287,31 @@ for location in [
     write(location, saved)
 w(TABLE, 0x20008000)
 check("foreign table", call(syms["activate"], 0), (-16) & 0xFFFFFFFF)
+COPY = 0x20010000
+write(COPY, bytes(read(STOCK, 136)))
+w(TABLE, COPY)
+check("occupied prepare", call(syms["prepare"], 0), 0)
+check("occupied activate", call(syms["activate"], 0), 0)
+OURS = u(TABLE)
+assert OURS not in (STOCK, COPY)
+check(
+    "occupied changed slots",
+    [i for i in range(34) if u(OURS + 4 * i) != u(COPY + 4 * i)],
+    [13, 21],
+)
+check("occupied untouched", u(COPY + 52), u(STOCK + 52))
+check("occupied detach", call(syms["detach"], 0), 0)
+check("occupied restored", u(TABLE), COPY)
+w(COPY + 52, 0x2104E101)
+write(0x2104E100, b"\x42\x20\x70\x47")
+check("chained activate", call(syms["activate"], 0), 0)
+check("chained classify", call(u(u(TABLE) + 52), 5), 0x42)
+check("chained detach", call(syms["detach"], 0), 0)
+check("chained restored", u(TABLE), COPY)
+check("chained reactivate", call(syms["activate"], 0), 0)
+check("chained detach 2", call(syms["detach"], 0), 0)
 w(TABLE, STOCK)
+w(COPY + 52, u(STOCK + 52))
 check("prepare", call(syms["prepare"], 0), 0)
 for _ in range(2):
     check("activate", call(syms["activate"], 0), 0)

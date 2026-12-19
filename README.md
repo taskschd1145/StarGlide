@@ -2,31 +2,38 @@
 
 为小米手环上的快应用补全打开和退出动画的 [Canopus](https://github.com/AstralSightStudios/Canopus) 模块。
 
-## 0.1.0 支持范围
+## 0.1.1 支持范围
 
-仅适用于下表列出的国行固件。请按机型选择安装包，各版本不能混用。
+仅适用于表中列出的国行固件。请按机型和固件选择安装包，各版本不能混用。
 
-| 机型 | 固件 | 安装包与测试状态 |
+| 机型 | 固件 | 支持状态 |
 | --- | --- | --- |
-| 小米手环 10 Pro | 3.101.043 | [下载](https://github.com/taskschd1145/StarGlide/releases/download/v0.1.0/StarGlide-0.1.0-band10pro-3.101.043.canopus) · 支持 |
-| 小米手环 10 标准版 / NFC | 3.1.33 | [下载](https://github.com/taskschd1145/StarGlide/releases/download/v0.1.0/StarGlide-0.1.0-band10-3.1.33.canopus) · 实验性支持，未经真机测试 |
-| 小米手环 11 标准版 / NFC | 4.100.179 | [下载](https://github.com/taskschd1145/StarGlide/releases/download/v0.1.0/StarGlide-0.1.0-band11-4.100.179.canopus) · 实验性支持，未经真机测试，不适用于 4.100.211 |
-| 小米手环 9 Pro | 3.1.190 | [实验包](https://github.com/taskschd1145/StarGlide/releases/download/v0.1.0/StarGlide-0.1.0-band9pro-3.1.190-experimental.canopus) · 已知启用失败，暂不建议安装 |
+| 小米手环 10 Pro | 3.101.043 | 支持 |
+| 小米手环 10 标准版 / NFC | 3.1.33 | 实验性支持，未经真机测试 |
+| 小米手环 11 标准版 / NFC | 4.100.179 | 实验性支持，未经真机测试，不适用于 4.100.211 |
+| 小米手环 9 Pro | 3.1.190 | 实验性支持，未经真机测试 |
 
-### 9 Pro 已知问题
+### 下载 0.1.1
 
-有用户反馈安装成功后点击启用立即报注册表错误 `-16`，其他模块可正常启用。项目锁定的 Canopus 将该错误定义为注册表临时文件重命名失败。具体原因仍在排查，请保留注册表及临时文件。
+从 [GitHub Release](https://github.com/taskschd1145/StarGlide/releases/tag/v0.1.1) 下载对应机型的 `.canopus` 安装包。0.1.1 通过 Linux CI 使用项目锁定的 Canopus SDK 构建，并通过包校验。所有机型仍需真机验证。
+
+0.1.0 的 9 Pro 版本曾报告激活失败。0.1.1 调整了已有服务表的接管和恢复逻辑，尚未在真机确认修复效果。
 
 ## 本地构建
-Linux 或 WSL，安装 Git、GitHub CLI、Python 3.11+、Rust/Cargo、Clang 19 和 LLD 19，确认 clang 和 ld.lld 在 PATH 中。首次构建需要联网下载 SDK 和依赖。在项目根目录运行
+
+需要 Linux 或 WSL、Git、GitHub CLI、Python 3.11+、Rust/Cargo、Clang 和 LLD，并确保 `clang`、`ld.lld` 在 PATH 中。首次构建需要联网下载 SDK 和依赖。在项目根目录运行：
 
     bash build.sh band9pro
 
-可换为其他目录名。测试还需在 Python 环境安装 requirements.txt 中的依赖，并提供对应固件的原始 AP 镜像。
+机型参数可用 `band10`、`band10pro`、`band11`。测试还需安装 `requirements.txt` 中的 Python 依赖，并提供对应固件的原始 AP 镜像：
 
     bash build.sh band9pro /path/to/vela_ap.bin
 
-仿真不包含真实设备的注册表持久化和画面绘制。安装前确认能停用模块并恢复。SDK 和固件未打包。
+没有 AP 镜像时，可运行服务表 ARM 模拟测试：
+
+    python tests/dispatch.py
+
+模拟测试不验证实际固件地址映射、完整打包或真机画面表现。SDK 和固件未包含在仓库中。
 
 ## 许可证
 
