@@ -1,0 +1,6 @@
+summary: PASS (96 sections, 2213 resident bytes, 0 undefined, 77 relocs, 1 ctors, 0 dtors)
+launch ['instant', 'instant']
+launch ['native']
+4 ['zero', 'resolve', 'gesture', 'finish', 'zero', 'zero', 'zero', 'back', 'track', 'track', 'miss']
+5 ['zero', 'resolve', 'finish']
+PASS xiaomi-band-11-4.100.179

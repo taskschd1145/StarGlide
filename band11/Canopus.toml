@@ -1,0 +1,17 @@
+schema = 1
+
+[module]
+id = "starglide"
+version = "0.1.0"
+version_code = 1
+kind = "target"
+language = "c"
+lifecycle = "resident-after-activation"
+description = "快应用动画补全 · 小米手环 11 / NFC 4.100.179（实验版）"
+canopus_abi = "2"
+
+[build]
+sources = ["src/starglide.c"]
+
+[targets]
+include = ["xiaomi-band-11-4.100.179"]

@@ -1,0 +1,33 @@
+# 星渡 StarGlide
+
+为小米手环上的快应用补全打开和退出动画的 [Canopus](https://github.com/AstralSightStudios/Canopus) 模块。
+
+## 0.1.0 支持范围
+
+仅适用于下表列出的国行固件。请按机型选择安装包，各版本不能混用。
+
+| 机型 | 固件 | 安装包与测试状态 |
+| --- | --- | --- |
+| 小米手环 10 Pro | 3.101.043 | [下载](band10pro/dist/starglide-0.1.0.canopus) · 用户反馈真机通过 |
+| 小米手环 10 标准版 / NFC | 3.1.33 | [下载](band10/dist/starglide-0.1.0.canopus) · 离线测试通过 |
+| 小米手环 11 标准版 / NFC | 4.100.179 | [下载](band11/dist/starglide-0.1.0.canopus) · 离线测试通过，不适用于 4.100.211 |
+| 小米手环 9 Pro | 3.1.190 | [实验包](band9pro/dist/starglide-0.1.0.canopus) · 已知启用失败，暂不建议安装 |
+
+### 9 Pro 已知问题
+
+有用户反馈安装成功后点击启用立即报注册表错误 `-16`，其他模块可正常启用。项目锁定的 Canopus 将该错误定义为注册表临时文件重命名失败。具体原因仍在排查，请保留注册表及临时文件。
+
+## 本地构建
+Linux 或 WSL，安装 Git、GitHub CLI、Python 3.11+、Rust/Cargo、Clang 19 和 LLD 19，确认 clang 和 ld.lld 在 PATH 中。首次构建需要联网下载 SDK 和依赖。在项目根目录运行
+
+    bash build.sh band9pro
+
+可换为其他目录名。测试还需在 Python 环境安装 requirements.txt 中的依赖，并提供对应固件的原始 AP 镜像。
+
+    bash build.sh band9pro /path/to/vela_ap.bin
+
+仿真不包含真实设备的注册表持久化和画面绘制。安装前确认能停用模块并恢复。SDK 和固件未打包。
+
+## 许可证
+
+StarGlide 采用 [Apache License 2.0](LICENSE)。仓库不包含固件或 Canopus SDK 源码。Canopus 本身采用 AGPL-3.0-only，模块分发适用其[模块豁免](https://github.com/AstralSightStudios/Canopus/blob/48c426859c24e465af04bd35f2fe02ab97d69c29/README.md#模块豁免)。
