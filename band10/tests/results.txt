@@ -1,6 +1,0 @@
-summary: PASS (96 sections, 2147 resident bytes, 0 undefined, 77 relocs, 1 ctors, 0 dtors)
-launch ['instant', 'instant']
-launch ['out', 'in']
-4 ['zero', 'zero', 'resolve', 'gesture', 'finish', 'in', 'out', 'miss']
-5 ['zero', 'zero', 'resolve', 'finish']
-PASS xiaomi-band-10-3.1.33

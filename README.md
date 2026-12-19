@@ -8,10 +8,10 @@
 
 | 机型 | 固件 | 安装包与测试状态 |
 | --- | --- | --- |
-| 小米手环 10 Pro | 3.101.043 | [下载](band10pro/dist/starglide-0.1.0.canopus) · 支持 |
-| 小米手环 10 标准版 / NFC | 3.1.33 | [下载](band10/dist/starglide-0.1.0.canopus) · 实验性支持，未经真机测试 |
-| 小米手环 11 标准版 / NFC | 4.100.179 | [下载](band11/dist/starglide-0.1.0.canopus) · 实验性支持，未经真机测试，不适用于 4.100.211 |
-| 小米手环 9 Pro | 3.1.190 | [实验包](band9pro/dist/starglide-0.1.0.canopus) · 已知启用失败，暂不建议安装 |
+| 小米手环 10 Pro | 3.101.043 | [下载](https://github.com/taskschd1145/StarGlide/releases/download/v0.1.0/StarGlide-0.1.0-band10pro-3.101.043.canopus) · 支持 |
+| 小米手环 10 标准版 / NFC | 3.1.33 | [下载](https://github.com/taskschd1145/StarGlide/releases/download/v0.1.0/StarGlide-0.1.0-band10-3.1.33.canopus) · 实验性支持，未经真机测试 |
+| 小米手环 11 标准版 / NFC | 4.100.179 | [下载](https://github.com/taskschd1145/StarGlide/releases/download/v0.1.0/StarGlide-0.1.0-band11-4.100.179.canopus) · 实验性支持，未经真机测试，不适用于 4.100.211 |
+| 小米手环 9 Pro | 3.1.190 | [实验包](https://github.com/taskschd1145/StarGlide/releases/download/v0.1.0/StarGlide-0.1.0-band9pro-3.1.190-experimental.canopus) · 已知启用失败，暂不建议安装 |
 
 ### 9 Pro 已知问题
 
