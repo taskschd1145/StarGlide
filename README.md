@@ -1,4 +1,4 @@
-# 星渡 StarGlide
+# 快应用动画补全 StarGlide
 
 为小米手环上的快应用补全打开和退出动画的 [Canopus](https://github.com/AstralSightStudios/Canopus) 模块。
 
