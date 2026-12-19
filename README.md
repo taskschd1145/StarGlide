@@ -17,7 +17,7 @@
 
 从 [GitHub Release](https://github.com/taskschd1145/StarGlide/releases/tag/v0.1.1) 下载对应机型的 `.canopus` 安装包。0.1.1 通过 Linux CI 使用项目锁定的 Canopus SDK 构建，并通过包校验。所有机型仍需真机验证。
 
-0.1.0 的 9 Pro 版本曾报告激活失败。0.1.1 调整了已有服务表的接管和恢复逻辑，尚未在真机确认修复效果。
+0.1.0 的 9 Pro 版本曾报告激活失败。0.1.1 调整了已有服务表的接管和恢复逻辑。
 
 ## 本地构建
 
