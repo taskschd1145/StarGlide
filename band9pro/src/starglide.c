@@ -30,6 +30,7 @@ typedef uint32_t (*Mode)(void);
 enum { CLASSIFIER = 13, RESOLVE_PATH = 21, WORDS = 34, COMPLETE = 0x36 };
 static uintptr_t table[WORDS];
 static int enabled;
+static uintptr_t manager_table;
 static uintptr_t previous_classify = THUMB(SG_CLASSIFY);
 static uintptr_t previous_resolve = THUMB(SG_RESOLVE);
 
@@ -97,7 +98,8 @@ static int32_t pass_once(Page *page, void *payload)
 
 static int animate_exit(Page *page)
 {
-    if (!page || pending.page || load(SG_TABLE_SLOT) != (uintptr_t)table ||
+    uintptr_t owner = __atomic_load_n(&manager_table, __ATOMIC_ACQUIRE);
+    if (!page || pending.page || load(SG_TABLE_SLOT) != (owner ? owner : (uintptr_t)table) ||
         ((Mode)THUMB(SG_MODE))() != 2) return 0;
     const uint16_t *stack = (const uint16_t *)SG_FOREGROUND;
     if (!stack[0] || stack[1] < 2) return 0;
@@ -157,11 +159,12 @@ static int32_t prepare(const struct canopus_context_v1 *ctx)
 }
 
 #include "../../common/dispatch.h"
+#include "manager.h"
 
 static int32_t query(struct canopus_status_writer_v1 *writer) { (void)writer; return 0; }
 static const struct canopus_module_descriptor_v1 descriptor = {
     sizeof(struct canopus_module_descriptor_v1), CANOPUS_ABI_MAJOR, CANOPUS_ABI_MINOR, 0u,
-    "starglide", "0.1.1", "n67cn-190", CANOPUS_TARGET_ID,
-    prepare, activate, detach, detach, query, 0, 0,
+    "starglide", "0.1.2", "n67cn-190", CANOPUS_TARGET_ID,
+    prepare, activate9, detach9, detach9, query, 0, 0,
 };
 CANOPUS_MODULE_ENTRY(descriptor)

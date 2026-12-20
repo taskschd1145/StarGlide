@@ -8,6 +8,16 @@
 #define CANOPUS_TARGET_ID "fixture"
 #define CANOPUS_MODULE_ENTRY(d)
 struct canopus_context_v1;
+#ifdef CANOPUS_VENEER_XIAOMI_BAND_9_PRO_3_1_190_H
+#define CANOPUS_SVC_HOOK 6
+#define CANOPUS_HOOK_POINTER 3
+struct canopus_hook_obj {
+    int32_t (*install)(const struct canopus_context_v1 *, uintptr_t, uintptr_t, uintptr_t *, int);
+    int32_t (*uninstall)(const struct canopus_context_v1 *, int32_t);
+};
+struct canopus_context_v1 { const struct canopus_hook_obj *hook; };
+#define canopus_services_has(ctx, group, version) ((ctx) != 0)
+#endif
 struct canopus_status_writer_v1;
 struct canopus_module_descriptor_v1 {
     unsigned size, major, minor, flags;

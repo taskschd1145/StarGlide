@@ -30,13 +30,24 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          python3 tests/dispatch.py
           bash build.sh band9pro
+          python3 band9pro/tests/manager.py
           bash build.sh band10
           bash build.sh band10pro
           bash build.sh band11
       - uses: actions/upload-artifact@v4
         with:
+          name: StarGlide-0.1.2-band9pro
+          path: band9pro/dist/starglide-0.1.2.canopus
+          if-no-files-found: error
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        with:
           name: StarGlide-0.1.1-canopus-packages
-          path: band*/dist/starglide-0.1.1.canopus
+          path: |
+            band10/dist/starglide-0.1.1.canopus
+            band10pro/dist/starglide-0.1.1.canopus
+            band11/dist/starglide-0.1.1.canopus
           if-no-files-found: error
           retention-days: 14

@@ -53,7 +53,7 @@ cpu.mem_map(0x21000000, 0x50000)
 with tempfile.TemporaryDirectory() as td:
     obj = Path(td) / "module.o"
     exe = Path(td) / "stage.elf"
-    with tarfile.open(ROOT / "dist/starglide-0.1.1.canopus") as tar:
+    with tarfile.open(ROOT / "dist/starglide-0.1.2.canopus") as tar:
         manifest = json.load(tar.extractfile("manifest.json"))
         (art,) = manifest["artifacts"]
         assert art["target_id"] == TARGET and art["firmware_sha256"] == SHA
@@ -283,15 +283,15 @@ for location in [
 ]:
     saved = bytes(read(location, 1))
     write(location, bytes([saved[0] ^ 1]))
-    check("mismatch " + hex(location), call(syms["activate"], 0), (-38) & 0xFFFFFFFF)
+    check("mismatch " + hex(location), call(syms["activate9"], 0), (-38) & 0xFFFFFFFF)
     write(location, saved)
 w(TABLE, 0x20008000)
-check("foreign table", call(syms["activate"], 0), (-16) & 0xFFFFFFFF)
+check("foreign table", call(syms["activate9"], 0), (-16) & 0xFFFFFFFF)
 COPY = 0x20010000
 write(COPY, bytes(read(STOCK, 136)))
 w(TABLE, COPY)
 check("occupied prepare", call(syms["prepare"], 0), 0)
-check("occupied activate", call(syms["activate"], 0), 0)
+check("occupied activate", call(syms["activate9"], 0), 0)
 OURS = u(TABLE)
 assert OURS not in (STOCK, COPY)
 check(
@@ -300,21 +300,21 @@ check(
     [13, 21],
 )
 check("occupied untouched", u(COPY + 52), u(STOCK + 52))
-check("occupied detach", call(syms["detach"], 0), 0)
+check("occupied detach", call(syms["detach9"], 0), 0)
 check("occupied restored", u(TABLE), COPY)
 w(COPY + 52, 0x2104E101)
 write(0x2104E100, b"\x42\x20\x70\x47")
-check("chained activate", call(syms["activate"], 0), 0)
+check("chained activate", call(syms["activate9"], 0), 0)
 check("chained classify", call(u(u(TABLE) + 52), 5), 0x42)
-check("chained detach", call(syms["detach"], 0), 0)
+check("chained detach", call(syms["detach9"], 0), 0)
 check("chained restored", u(TABLE), COPY)
-check("chained reactivate", call(syms["activate"], 0), 0)
-check("chained detach 2", call(syms["detach"], 0), 0)
+check("chained reactivate", call(syms["activate9"], 0), 0)
+check("chained detach 2", call(syms["detach9"], 0), 0)
 w(TABLE, STOCK)
 w(COPY + 52, u(STOCK + 52))
 check("prepare", call(syms["prepare"], 0), 0)
 for _ in range(2):
-    check("activate", call(syms["activate"], 0), 0)
+    check("activate", call(syms["activate9"], 0), 0)
 check(
     "changed slots",
     [i for i in range(34) if u(u(TABLE) + 4 * i) != u(STOCK + 4 * i)],
@@ -393,9 +393,9 @@ call(0xC2C6004, PKG, 5)
 check("OOM", TRACE, ["resolve", "default"])
 call(0xC44D6A8, REQ)
 check("ordinary navigation", TRACE, ["resolve", "default"])
-check("detach", call(syms["detach"], 0), 0)
+check("detach", call(syms["detach9"], 0), 0)
 check("restored", u(TABLE), STOCK)
-check("reactivate", call(syms["activate"], 0), 0)
+check("reactivate", call(syms["activate9"], 0), 0)
 w(TABLE, 0x20009900)
-call(syms["detach"], 0)
+call(syms["detach9"], 0)
 check("preserve later owner", u(TABLE), 0x20009900)
