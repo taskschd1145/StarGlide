@@ -1,7 +1,0 @@
-.sdk/
-__pycache__/
-build/
-*.bin
-dist/
-*.canopus
-/band*/tests/results.txt
