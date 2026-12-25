@@ -2,8 +2,8 @@ schema = 1
 
 [module]
 id = "starglide"
-version = "0.1.2"
-version_code = 3
+version = "0.1.1"
+version_code = 2
 kind = "target"
 language = "c"
 lifecycle = "resident-after-activation"
@@ -15,4 +15,3 @@ sources = ["src/starglide.c"]
 
 [targets]
 include = ["xiaomi-band-10-3.1.33"]
-

@@ -29,7 +29,6 @@ typedef uint32_t (*Mode)(void);
 #define CALLER ((uintptr_t)__builtin_return_address(0))
 enum { CLASSIFIER = 13, RESOLVE_PATH = 22, WORDS = 48, COMPLETE = 0x48 };
 static uintptr_t table[WORDS];
-static uintptr_t manager_table;
 static int enabled;
 static uintptr_t previous_classify = THUMB(SG_CLASSIFY);
 static uintptr_t previous_resolve = THUMB(SG_RESOLVE);
@@ -159,16 +158,10 @@ static int32_t prepare(const struct canopus_context_v1 *ctx)
 
 #include "../../common/dispatch.h"
 
-#include "../../common_manager.h"
-
 static int32_t query(struct canopus_status_writer_v1 *writer) { (void)writer; return 0; }
 static const struct canopus_module_descriptor_v1 descriptor = {
     sizeof(struct canopus_module_descriptor_v1), CANOPUS_ABI_MAJOR, CANOPUS_ABI_MINOR, 0u,
-    "starglide", "0.1.2", "band11-4.100.179", CANOPUS_TARGET_ID,
-    prepare, sg_activate, sg_detach, sg_detach, query, 0, 0,
+    "starglide", "0.1.1", "band11-4.100.179", CANOPUS_TARGET_ID,
+    prepare, activate, detach, detach, query, 0, 0,
 };
 CANOPUS_MODULE_ENTRY(descriptor)
-
-
-
-

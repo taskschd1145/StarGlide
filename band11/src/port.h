@@ -1,0 +1,36 @@
+/* Generated from port.py. All addresses are specific to band11 4.100.179. */
+#define SG_CLASSIFY UINT32_C(0x0c69e5a4)
+#define SG_TRANSITION UINT32_C(0x0c69553c)
+#define SG_OPEN_LR UINT32_C(0x0c695564)
+#define SG_EXIT_EVENT UINT32_C(0x0c580aa0)
+#define SG_EXIT_LR UINT32_C(0x0c580af0)
+#define SG_NAVIGATE_BACK UINT32_C(0x0c699a5c)
+#define SG_PATH_QUERY UINT32_C(0x0c691ab0)
+#define SG_QUERY_LR UINT32_C(0x0c691abe)
+#define SG_NAV_LR UINT32_C(0x0c699a82)
+#define SG_RESOLVE UINT32_C(0x0c6aba38)
+#define SG_LOOKUP UINT32_C(0x0c693e8c)
+#define SG_PAGE_AT UINT32_C(0x0c695898)
+#define SG_LIST_AT UINT32_C(0x0c695770)
+#define SG_QUICK_BACK UINT32_C(0x0c576f24)
+#define SG_SYSTEM_BACK UINT32_C(0x0c699fa8)
+#define SG_MODE UINT32_C(0x200c23c0)
+#define SG_FINISH UINT32_C(0x0c699960)
+#define SG_SERVICES UINT32_C(0x2ca3b5cc)
+#define SG_TABLE_SLOT UINT32_C(0x20084e74)
+#define SG_FOREGROUND UINT32_C(0x200c2d44)
+static const struct span windows[] = {
+    {SG_CLASSIFY, 20u},
+    {SG_TRANSITION, 368u},
+    {SG_EXIT_EVENT, 256u},
+    {SG_NAVIGATE_BACK, 88u},
+    {SG_PATH_QUERY, 28u},
+    {SG_RESOLVE, 128u},
+    {SG_LOOKUP, 32u},
+    {SG_PAGE_AT, 24u},
+    {SG_LIST_AT, 120u},
+    {SG_QUICK_BACK, 48u},
+    {SG_SYSTEM_BACK, 764u},
+    {SG_FINISH, 124u},
+    {SG_SERVICES, 192u},
+};
