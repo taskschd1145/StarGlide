@@ -1,0 +1,17 @@
+schema = 1
+
+[module]
+id = "starglide"
+version = "0.1.1"
+version_code = 2
+kind = "target"
+language = "c"
+lifecycle = "resident-after-activation"
+description = "快应用动画补全 · 小米手环 9 Pro 3.1.190（实验版）"
+canopus_abi = "2"
+
+[build]
+sources = ["src/starglide.c"]
+
+[targets]
+include = ["xiaomi-band-9-pro-3.1.190"]

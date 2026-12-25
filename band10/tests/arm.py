@@ -53,7 +53,7 @@ cpu.mem_map(0x21000000, 0x50000)
 with tempfile.TemporaryDirectory() as td:
     obj = Path(td) / "module.o"
     exe = Path(td) / "stage.elf"
-    with tarfile.open(ROOT / "dist/starglide-0.1.2.canopus") as tar:
+    with tarfile.open(ROOT / "dist/starglide-0.1.1.canopus") as tar:
         manifest = json.load(tar.extractfile("manifest.json"))
         (art,) = manifest["artifacts"]
         assert art["target_id"] == TARGET and art["firmware_sha256"] == SHA
@@ -231,4 +231,3 @@ for ev in (4, 5):
         assert "miss" in TRACE and ("in" if ten else "track") in TRACE
 assert call(syms["detach"], 0) == 0 and u(TABLE) == a["services"]
 print("PASS", TARGET)
-
